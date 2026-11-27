@@ -1,0 +1,646 @@
+Issue Id,Issue Type,Summary,Description,Priority,Labels,Parent
+1,Epic,Project Setup,"Repository structure, tooling, CI, code quality and GitHub rules. The first tasks (until the ruleset is active) are committed directly to main; after that every change goes through a pull request.
+
+**PR strategy:** one pull request per epic or larger feature, not per small task.",Highest,setup,
+2,Task,Commit project documentation to main,"**Goal:** Put the requirements, architecture notes and project rules into the repository.
+
+**Branch / PR:** Directly to `main` (bootstrap, before the ruleset exists)
+
+**Steps:**
+- [ ] Delete the `project-templates` folder (the real docs are in `docs/` now)
+- [ ] Run `git status` and check that `docs/memory.md` is NOT listed (it is in `.gitignore`)
+- [ ] Commit `.gitignore`, `CLAUDE.md` and `docs/` with `docs: add requirements and project rules`
+- [ ] Push to `main` (allowed now, because the ruleset is not active yet)
+
+**Acceptance criteria:**
+- The docs are visible on GitHub
+- `docs/memory.md` is not in the repository
+
+**What you learn:**
+- How `.gitignore` works and why it must be set up before the first commit
+- Conventional Commits: the `docs:` type",Highest,setup docs,1
+3,Task,"Create backend project (Spring Boot, Maven, Java 25)","**Goal:** A running Spring Boot application in `/backend`.
+
+**Branch / PR:** Directly to `main` (bootstrap)
+
+**Steps:**
+- [ ] Generate the project on start.spring.io: Maven, Java 25, Group `de.rootine`, Artifact `backend`
+- [ ] Dependencies: Spring Web, Spring Data MongoDB, Spring Security, OAuth2 Client, Validation, Lombok, Spring Boot Actuator
+- [ ] Unzip into `/backend`, open it in IntelliJ and run `./mvnw spring-boot:run`
+- [ ] Create a free MongoDB Atlas cluster (or local MongoDB) and set `spring.data.mongodb.uri` from an environment variable
+- [ ] Temporarily allow `/actuator/health` without login in a `SecurityConfig`
+- [ ] Check `http://localhost:8080/actuator/health` returns `{""status"":""UP""}`
+- [ ] Run `./mvnw test`
+
+**Acceptance criteria:**
+- `./mvnw spring-boot:run` starts without errors
+- Health endpoint returns UP
+- `./mvnw test` is green
+
+**What you learn:**
+- Structure of a Spring Boot project (`pom.xml`, `application.properties`, main class)
+- Maven Wrapper (`mvnw`) and why it is committed
+- Spring Boot Actuator",Highest,setup backend,1
+4,Task,"Create frontend project (React, TypeScript, Vite)","**Goal:** A running React app in `/frontend` that can talk to the backend.
+
+**Branch / PR:** Directly to `main` (bootstrap)
+
+**Steps:**
+- [ ] Run `npm create vite@latest frontend -- --template react-ts`
+- [ ] `cd frontend && npm install && npm run dev`
+- [ ] In `vite.config.ts` add a proxy: `/api`, `/oauth2` and `/login` → `http://localhost:8080`
+- [ ] Remove the Vite demo content, show a simple ""Rootine"" headline
+- [ ] Install React Router (`npm install react-router-dom`) and create an empty `HomePage`
+- [ ] Check `npm run lint` and `npm run build`
+
+**Acceptance criteria:**
+- `npm run dev` shows the app
+- `npm run build` and `npm run lint` pass
+
+**What you learn:**
+- Vite dev server and proxy (why we do not need CORS locally)
+- Basic React project structure with TypeScript
+- React Router basics",Highest,setup frontend,1
+5,Task,Add .env.example and environment configuration,"**Goal:** All secrets come from environment variables; the repo shows which ones exist.
+
+**Branch / PR:** Directly to `main` (bootstrap)
+
+**Steps:**
+- [ ] Create `.env.example` in the project root with all variables and empty values: `MONGODB_URI`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OPENAI_API_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
+- [ ] Create your real `.env` (it is gitignored) with your values
+- [ ] Load `.env` in the backend, e.g. with `spring.config.import=optional:file:../.env[.properties]`
+- [ ] Use `${MONGODB_URI}` etc. in `application.properties`
+- [ ] Check with `git status` that `.env` is not listed
+
+**Acceptance criteria:**
+- `.env.example` is committed, `.env` is not
+- Backend starts with values from `.env`
+
+**What you learn:**
+- Why secrets never go into Git
+- Spring property placeholders `${...}`
+- 12-factor app: configuration via environment",Highest,setup security,1
+6,Task,Set up GitHub Actions CI,"**Goal:** Every push and pull request is built and tested automatically.
+
+**Branch / PR:** Directly to `main` (bootstrap)
+
+**Steps:**
+- [ ] Create `.github/workflows/ci.yml`
+- [ ] Job `backend`: `actions/checkout`, `actions/setup-java` (Temurin 25, Maven cache), run `./mvnw -B verify` in `backend/`
+- [ ] Job `frontend`: `actions/setup-node` (LTS, npm cache), `npm ci`, `npm run lint`, `npm run build` in `frontend/`
+- [ ] Trigger on `push` to `main` and on `pull_request`
+- [ ] Push and check the run in the ""Actions"" tab
+- [ ] Add the CI badge to the README
+
+**Acceptance criteria:**
+- Both jobs are green on GitHub
+- The badge in the README shows the status
+
+**What you learn:**
+- GitHub Actions: workflow, job, step, runner
+- Caching dependencies in CI
+- Difference between `npm install` and `npm ci`",High,setup ci,1
+7,Task,Set up SonarQube Cloud and JaCoCo,"**Goal:** Code quality and test coverage are measured on every push.
+
+**Branch / PR:** Directly to `main` (bootstrap)
+
+**Steps:**
+- [ ] Add the `jacoco-maven-plugin` to `backend/pom.xml` (goals `prepare-agent` and `report` in phase `verify`)
+- [ ] Run `./mvnw verify` and open `target/site/jacoco/index.html`
+- [ ] Log in to SonarQube Cloud with GitHub, import the repository, choose ""GitHub Actions"" as analysis method
+- [ ] Add `SONAR_TOKEN` as a repository secret (Settings → Secrets and variables → Actions)
+- [ ] Add the Sonar properties to `pom.xml` (`sonar.organization`, `sonar.projectKey`, `sonar.host.url`, `sonar.coverage.jacoco.xmlReportPaths`)
+- [ ] Extend the backend CI job: `./mvnw -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar`
+- [ ] Add the Quality Gate and Coverage badges to the README
+
+**Acceptance criteria:**
+- SonarQube Cloud shows the project with coverage
+- The quality gate result is visible in CI
+
+**What you learn:**
+- What test coverage means (and why 100% is not the goal)
+- Quality gate, code smells, bugs, vulnerabilities
+- GitHub repository secrets",High,setup ci quality,1
+8,Task,Protect main branch with a GitHub ruleset,"**Goal:** From now on nobody can push to `main` directly; changes go through reviewed pull requests.
+
+**Branch / PR:** GitHub settings only (do this after CI and SonarQube exist, so their checks can be selected)
+
+**Steps:**
+- [ ] Agree with 1–2 classmates: they review your PRs (ideally within 24 h) and you review theirs
+- [ ] Settings → Collaborators → add them with the **Write** role
+- [ ] Settings → Rules → Rulesets → New branch ruleset, name `protect-main`, Enforcement: Active
+- [ ] Bypass list: leave empty
+- [ ] Target: default branch
+- [ ] Rules: Restrict deletions, Block force pushes, Require a pull request (1 approval), Require status checks (select the CI jobs and the SonarQube check)
+- [ ] Test: `git push origin main` with a small change must be rejected
+
+**Acceptance criteria:**
+- Direct push to `main` is rejected
+- A PR without approval or with red CI cannot be merged
+
+**What you learn:**
+- Branch protection and rulesets
+- Why teams use code reviews
+- Status checks as a merge condition",High,setup github,1
+9,Epic,Authentication,"Login with GitHub (OAuth2).
+
+**PR strategy:** one pull request for the whole epic, branch `feature/RP-2-authentication`.",Highest,auth,
+10,Story,"As a user, I want to log in with my GitHub account","**Goal:** Users log in with GitHub; a user is stored on first login.
+
+**Branch / PR:** `feature/RP-2-authentication`
+
+**Steps:**
+- [ ] GitHub → Settings → Developer settings → OAuth Apps → New: Homepage `http://localhost:5173`, Callback `http://localhost:8080/login/oauth2/code/github`
+- [ ] Put client ID and secret into `.env`; configure `spring.security.oauth2.client.registration.github.*`
+- [ ] Create `SecurityConfig`: `/api/**` requires authentication, `oauth2Login()` with success redirect to the frontend
+- [ ] Create `AppUser` document (id, githubId, username, avatarUrl, createdAt) and `AppUserRepository`
+- [ ] Implement an `OAuth2UserService` that saves the user on first login
+- [ ] Frontend: login page with a ""Log in with GitHub"" button linking to `/oauth2/authorization/github`
+- [ ] Write a test for the user service (Mockito)
+
+**Acceptance criteria:**
+- Clicking the button opens GitHub and returns to the app logged in
+- A new user exists in MongoDB after the first login
+- Second login does not create a duplicate
+
+**What you learn:**
+- OAuth2 Authorization Code flow (who talks to whom)
+- Spring Security filter chain
+- Session cookies",Highest,auth backend frontend,9
+11,Story,"As a user, I want to log out","**Goal:** Users can end their session.
+
+**Branch / PR:** `feature/RP-2-authentication`
+
+**Steps:**
+- [ ] Configure `logout()` in `SecurityConfig` (`/api/auth/logout`, invalidate session, delete cookie)
+- [ ] Frontend: logout button in the header; after logout show the login page
+- [ ] Test with MockMvc that logout works and the session is gone
+
+**Acceptance criteria:**
+- After logout, `/api/auth/me` returns 401
+
+**What you learn:**
+- Session invalidation
+- CSRF protection and why POST is used for logout",Highest,auth,9
+12,Story,Protect all pages except the login page,"**Goal:** Only logged-in users see the app.
+
+**Branch / PR:** `feature/RP-2-authentication`
+
+**Steps:**
+- [ ] Endpoint `GET /api/auth/me` returns the current user (username, avatar) or 401
+- [ ] Frontend: load `/api/auth/me` on start; store the user in a React context
+- [ ] Create a `ProtectedRoute` component that redirects to `/login` when there is no user
+- [ ] Show a loading state while checking the login
+- [ ] MockMvc tests: `/api/auth/me` with and without a logged-in user (`oauth2Login()` test helper)
+
+**Acceptance criteria:**
+- Opening any page without login shows the login page
+- Logged-in users see their avatar in the header
+
+**What you learn:**
+- Protected routes in React
+- React Context
+- Testing secured endpoints with MockMvc",Highest,auth,9
+13,Epic,Plants,"Add, edit, view and delete plants.
+
+**PR strategy:** PR 1 = backend CRUD + list + add form; PR 2 = details, edit, delete.",Highest,plants,
+14,Story,"As a user, I want to add a plant","**Goal:** Users can add a plant with its location details.
+
+**Branch / PR:** `feature/RP-3-plants-crud` (PR 1)
+
+**Steps:**
+- [ ] Backend: `Plant` document (id, userId, name, species, location INDOOR/OUTDOOR, room, windowDirection N/E/S/W, windowDistance enum, notes, wateringIntervalDays, lastWateredAt, nextWateringAt, createdAt)
+- [ ] DTO `PlantRequest` with Bean Validation (`@NotBlank` name, enums required)
+- [ ] `PlantService.create(userId, request)` and `POST /api/plants` returning 201
+- [ ] Frontend: `AddPlantPage` with a form (controlled inputs, selects for enums); show field errors from the API
+- [ ] Tests: service test (Mockito), controller test (MockMvc) incl. validation error 400
+
+**Acceptance criteria:**
+- A plant can be added and appears in MongoDB
+- Empty name shows an error under the field
+
+**What you learn:**
+- Controller → Service → Repository
+- DTOs vs. documents
+- Bean Validation and RFC 9457 ProblemDetail
+- Enums in Java and TypeScript",Highest,plants,13
+15,Story,"As a user, I want to see a list of my plants","**Goal:** Users see all their plants.
+
+**Branch / PR:** `feature/RP-3-plants-crud` (PR 1)
+
+**Steps:**
+- [ ] `GET /api/plants` returns only plants of the logged-in user
+- [ ] Frontend: `PlantListPage` with cards (name, species, next watering)
+- [ ] Empty state: ""You have no plants yet"" + button ""Add your first plant""
+- [ ] Mobile-first layout (one column on phones)
+- [ ] Test: a user never sees plants of another user
+
+**Acceptance criteria:**
+- Only own plants are shown
+- Empty state appears for new users
+
+**What you learn:**
+- Repository query methods (`findAllByUserId`)
+- Loading data with `useEffect`
+- Responsive CSS",Highest,plants,13
+16,Story,"As a user, I want to see the details of a plant","**Goal:** One page with everything about a plant.
+
+**Branch / PR:** `feature/RP-3-plants-details` (PR 2)
+
+**Steps:**
+- [ ] `GET /api/plants/{id}`: 404 if not found, also 404 (not 403) if it belongs to another user
+- [ ] Frontend route `/plants/:id` with location info, care plan section and watering history
+- [ ] Tests for 200 and 404
+
+**Acceptance criteria:**
+- Details page shows all data
+- Unknown id shows a friendly ""Plant not found"" message
+
+**What you learn:**
+- Path variables
+- Why 404 instead of 403 hides other users’ data
+- Route parameters in React Router",High,plants,13
+17,Story,"As a user, I want to edit a plant","**Goal:** Users can change plant data.
+
+**Branch / PR:** `feature/RP-3-plants-details` (PR 2)
+
+**Steps:**
+- [ ] `PUT /api/plants/{id}` with the same validation as create
+- [ ] Reuse the form component from ""Add plant"" (prefilled)
+- [ ] Tests for update and for editing a foreign plant (404)
+
+**Acceptance criteria:**
+- Changes are saved and shown on the details page
+
+**What you learn:**
+- Reusable React components (props)
+- PUT vs. PATCH",High,plants,13
+18,Story,"As a user, I want to delete a plant","**Goal:** Users can delete a plant after confirmation.
+
+**Branch / PR:** `feature/RP-3-plants-details` (PR 2)
+
+**Steps:**
+- [ ] `DELETE /api/plants/{id}` returns 204; also delete its watering history
+- [ ] Frontend: `ConfirmModal` component that names the plant and says it cannot be undone
+- [ ] After deletion navigate to the list
+- [ ] Tests for delete and for deleting a foreign plant
+
+**Acceptance criteria:**
+- Deletion only happens after confirming the modal
+
+**What you learn:**
+- HTTP 204 No Content
+- Modals and accessibility (focus, Escape key)",High,plants,13
+19,Epic,Watering Schedule,"See which plants need water and mark them as watered.
+
+**PR strategy:** one pull request for the epic.",Highest,watering,
+20,Story,"As a user, I want to see which plants need water today","**Goal:** The main page shows what to water.
+
+**Branch / PR:** `feature/RP-4-watering`
+
+**Steps:**
+- [ ] Service method groups plants into overdue / today / next 7 days based on `nextWateringAt`
+- [ ] `GET /api/watering/schedule` returns these three groups
+- [ ] Frontend: `SchedulePage` as start page; overdue plants highlighted
+- [ ] Inject `java.time.Clock` into the service so tests can set ""today""
+- [ ] Unit tests for the grouping (edge cases: exactly today, yesterday, no date)
+
+**Acceptance criteria:**
+- Plants appear in the correct group
+- Tests cover the date edge cases
+
+**What you learn:**
+- `LocalDate`/`Instant` and time zones
+- Injecting `Clock` for testable code",Highest,watering,19
+21,Story,"As a user, I want to mark a plant as watered","**Goal:** One tap updates the schedule.
+
+**Branch / PR:** `feature/RP-4-watering`
+
+**Steps:**
+- [ ] `POST /api/plants/{id}/watering` saves a `WateringEvent` (plantId, userId, wateredAt)
+- [ ] Update `lastWateredAt` and `nextWateringAt = wateredAt + interval`
+- [ ] Frontend: ""Watered"" button on schedule cards; the plant moves to the right group without reloading the page
+- [ ] Tests for the date calculation
+
+**Acceptance criteria:**
+- After tapping, the plant leaves ""today"" and shows the next date
+
+**What you learn:**
+- Updating UI state after a POST
+- Storing history as separate documents",Highest,watering,19
+22,Story,"As a user, I want to change the watering interval of a plant","**Goal:** Users can correct the suggested interval.
+
+**Branch / PR:** `feature/RP-4-watering`
+
+**Steps:**
+- [ ] `PATCH /api/plants/{id}/watering-interval` (1–60 days, validated)
+- [ ] Recalculate `nextWateringAt` from `lastWateredAt`
+- [ ] Frontend: number input on the details page
+- [ ] Tests incl. invalid values
+
+**Acceptance criteria:**
+- A new interval changes the next watering date
+
+**What you learn:**
+- PATCH for partial updates
+- `@Min`/`@Max` validation",High,watering,19
+23,Epic,AI Care Plan,"OpenAI generates a care plan for each new plant.
+
+**PR strategy:** one pull request for the epic.",High,ai,
+24,Task,Configure OpenAI client,"**Goal:** The backend can call the OpenAI API safely and cheaply.
+
+**Branch / PR:** `feature/RP-5-ai-care-plan`
+
+**Steps:**
+- [ ] Choose: Spring AI or Spring `RestClient` directly (discuss with your coach)
+- [ ] API key only from `OPENAI_API_KEY`
+- [ ] Use a small, cheap model; set timeouts and a max token limit
+- [ ] Set a monthly usage limit in the OpenAI dashboard
+- [ ] Create an `AiClient` interface so tests can mock it
+
+**Acceptance criteria:**
+- A test call returns a response
+- No key in code or logs
+
+**What you learn:**
+- Calling external REST APIs from Spring
+- Why an interface makes code testable
+- Cost control: tokens and limits",High,ai,23
+25,Story,"As a user, I want to get a care plan when I add a plant","**Goal:** Every new plant gets a care plan that matches its location.
+
+**Branch / PR:** `feature/RP-5-ai-care-plan`
+
+**Steps:**
+- [ ] Write a prompt with species, location, window direction, distance and user language
+- [ ] Ask for JSON output (watering interval, light, fertilizer, repotting) and map it to a `CarePlan` record
+- [ ] Store the care plan in the plant document; set the watering interval from it
+- [ ] Show the care plan on the details page
+- [ ] Tests with a mocked `AiClient` (valid JSON, invalid JSON)
+
+**Acceptance criteria:**
+- New plants have a care plan and an interval
+- The AI is called once per plant, not on every page view
+
+**What you learn:**
+- Prompt engineering basics
+- Structured output (JSON) and parsing with Jackson
+- Storing results to save money",High,ai,23
+26,Story,"As a user, I want to regenerate the care plan","**Goal:** Users can request a new care plan.
+
+**Branch / PR:** `feature/RP-5-ai-care-plan`
+
+**Steps:**
+- [ ] `POST /api/plants/{id}/care-plan`
+- [ ] Button with loading state on the details page
+- [ ] Test with mocked AI
+
+**Acceptance criteria:**
+- A new care plan replaces the old one
+
+**What you learn:**
+- Loading and disabled states in the UI",Medium,ai,23
+27,Story,Save the plant even if the AI is unavailable,"**Goal:** The app works without AI.
+
+**Branch / PR:** `feature/RP-5-ai-care-plan`
+
+**Steps:**
+- [ ] Catch AI errors and timeouts in the service; save the plant without a care plan
+- [ ] Return a hint so the frontend shows: ""Care plan could not be created. Please set the interval manually or try again later.""
+- [ ] Test: AI throws an exception → plant is still saved
+
+**Acceptance criteria:**
+- No error page when OpenAI is down
+
+**What you learn:**
+- Graceful degradation
+- Exception handling with `@RestControllerAdvice`",High,ai,23
+28,Epic,Profile and Languages,"Profile settings and UI in English, German and Russian.
+
+**PR strategy:** one pull request for the epic.",Medium,profile i18n,
+29,Story,"As a user, I want to set my city, language and reminder settings in my profile","**Goal:** Users can save their settings.
+
+**Branch / PR:** `feature/RP-6-profile-i18n`
+
+**Steps:**
+- [ ] Add `city`, `language`, `remindersEnabled`, `reminderTime` to `AppUser`
+- [ ] `GET/PUT /api/profile` with validation
+- [ ] Frontend: `ProfilePage` form
+- [ ] Tests
+
+**Acceptance criteria:**
+- Settings are saved and loaded again after login
+
+**What you learn:**
+- Settings inside a user document
+- `LocalTime` handling",Medium,profile,28
+30,Story,"As a user, I want to use the app in English, German or Russian","**Goal:** The whole UI is translated.
+
+**Branch / PR:** `feature/RP-6-profile-i18n`
+
+**Steps:**
+- [ ] Install `i18next` and `react-i18next`
+- [ ] Create `en.json`, `de.json`, `ru.json`; move all UI texts there
+- [ ] Language switch in the header; save the choice in the profile
+- [ ] Send the language to the AI prompt
+
+**Acceptance criteria:**
+- Switching language changes all texts immediately
+
+**What you learn:**
+- Internationalisation (i18n) in React
+- Why texts should not be hard-coded",Medium,i18n,28
+31,Epic,Reminders (Web Push),"Daily push notification on iPhone via PWA.
+
+**PR strategy:** PR 1 = PWA; PR 2 = push + scheduler.",Medium,reminders,
+32,Task,Check that the backend on Render runs for scheduled reminders,"**Goal:** Decide how the daily reminder job can run reliably.
+
+**Branch / PR:** No code; the docs change goes with the next PR
+
+**Steps:**
+- [ ] Read the current Render docs: does the free plan sleep? Are cron jobs available?
+- [ ] Compare: external ping (e.g. cron-job.org), Render cron job, paid instance
+- [ ] Write the decision into `docs/architecture.md`
+
+**Acceptance criteria:**
+- A decision is documented
+
+**What you learn:**
+- Limits of free hosting plans
+- Writing architecture decisions",Medium,reminders research,31
+33,Task,Make the frontend an installable PWA,"**Goal:** The app can be added to the iPhone Home Screen.
+
+**Branch / PR:** `feature/RP-7-pwa` (PR 1)
+
+**Steps:**
+- [ ] Install `vite-plugin-pwa`
+- [ ] Configure the manifest (name, icons 192/512, theme color, `display: standalone`)
+- [ ] Create app icons
+- [ ] Test ""Add to Home Screen"" in Safari on your iPhone (HTTPS is required, so use the deployed app or a tunnel)
+
+**Acceptance criteria:**
+- The app opens from the Home Screen without the Safari bar
+
+**What you learn:**
+- Progressive Web Apps and the web app manifest
+- Service workers",Medium,reminders frontend,31
+34,Story,"As a user, I want to allow push notifications","**Goal:** The browser subscription is stored in the backend.
+
+**Branch / PR:** `feature/RP-7-push-reminders` (PR 2)
+
+**Steps:**
+- [ ] Generate VAPID keys; store them as environment variables
+- [ ] Frontend: button ""Enable reminders"" → `Notification.requestPermission()` → `pushManager.subscribe()`
+- [ ] `POST /api/push/subscriptions` stores endpoint and keys per user
+- [ ] Service worker shows the notification on the `push` event
+
+**Acceptance criteria:**
+- A test push from the backend arrives on the iPhone
+
+**What you learn:**
+- Web Push protocol and VAPID
+- Why iOS needs a user tap before asking for permission",Medium,reminders,31
+35,Story,"As a user, I want to get one daily reminder with the plants that need water","**Goal:** Users get one notification per day.
+
+**Branch / PR:** `feature/RP-7-push-reminders` (PR 2)
+
+**Steps:**
+- [ ] `@Scheduled` job every 15 minutes: find users whose reminder time has come and who have due plants
+- [ ] Send one push listing the plant names (Java `web-push` library)
+- [ ] Remember the last sent date to avoid duplicates
+- [ ] Tests with a fixed `Clock` and a mocked push sender
+
+**Acceptance criteria:**
+- Exactly one notification per day when plants are due
+- No notification when nothing is due
+
+**What you learn:**
+- Spring scheduling
+- Idempotency (avoiding duplicates)",Medium,reminders,31
+36,Epic,Weather Adjustment,"Adjust watering of outdoor plants to the weather.
+
+**PR strategy:** one pull request for the epic.",Medium,weather,
+37,Task,Integrate Open-Meteo (geocoding and forecast),"**Goal:** The backend knows the weather in the user’s city.
+
+**Branch / PR:** `feature/RP-8-weather`
+
+**Steps:**
+- [ ] Geocoding API: city name → latitude/longitude; store it in the profile
+- [ ] Forecast API: precipitation and max temperature for the next days
+- [ ] Cache results (e.g. 3 hours) to avoid unnecessary calls
+- [ ] Tests with mocked HTTP responses
+
+**Acceptance criteria:**
+- For a city, the backend returns the forecast
+
+**What you learn:**
+- Consuming a public REST API with `RestClient`
+- Caching with `@Cacheable`",Medium,weather,36
+38,Story,"As a user, I want the watering date of outdoor plants to follow the weather","**Goal:** Outdoor plants get watered at the right time.
+
+**Branch / PR:** `feature/RP-8-weather`
+
+**Steps:**
+- [ ] Define rules, e.g. rain ≥ 5 mm → postpone by 1 day; max temperature ≥ 28 °C → 1 day earlier
+- [ ] Apply the rules only to OUTDOOR plants
+- [ ] Show the reason on the card (""Postponed: rain"")
+- [ ] Fall back to the normal interval if the weather service fails
+- [ ] Unit tests for every rule
+
+**Acceptance criteria:**
+- The rules work as documented
+- Indoor plants are not affected
+
+**What you learn:**
+- Business rules as small, testable methods
+- Parameterized tests (`@ParameterizedTest`)",Medium,weather,36
+39,Epic,Plant Health Advice,"AI suggests causes and actions for plant problems.
+
+**PR strategy:** one pull request.",Low,ai health,
+40,Story,"As a user, I want to describe a problem and get advice","**Goal:** Users get help for sick plants.
+
+**Branch / PR:** `feature/RP-9-health-advice`
+
+**Steps:**
+- [ ] `POST /api/plants/{id}/advice` with a problem description (limited length)
+- [ ] Prompt with species, location, care plan and problem; answer in the user language
+- [ ] Store the advice with its date in the plant history
+- [ ] Frontend: text field + result on the details page
+- [ ] Tests with mocked AI
+
+**Acceptance criteria:**
+- The advice appears on the details page and is saved
+
+**What you learn:**
+- Giving the AI context in a prompt
+- Input limits to control cost",Low,ai health,39
+41,Epic,Deployment and Portfolio,"Live demo and a strong GitHub presentation.
+
+**PR strategy:** one PR for Docker + deployment, one for the README.",High,deployment portfolio,
+42,Task,Create Dockerfile and publish image to Docker Hub,"**Goal:** One Docker image contains backend and frontend.
+
+**Branch / PR:** `chore/RP-10-docker`
+
+**Steps:**
+- [ ] Multi-stage `Dockerfile`: stage 1 builds the frontend (Node), stage 2 builds the backend (Maven) with the frontend in `static/`, stage 3 runs on a small JRE image
+- [ ] Build and run locally: `docker build -t rootine .` and `docker run --env-file .env -p 8080:8080 rootine`
+- [ ] Create a Docker Hub repository and an access token; add `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` as GitHub secrets
+- [ ] GitHub Actions job: build and push the image on every push to `main`
+
+**Acceptance criteria:**
+- The image runs locally
+- A new image appears on Docker Hub after merging to main
+
+**What you learn:**
+- Docker images, layers and multi-stage builds
+- Serving the frontend from Spring Boot
+- Continuous delivery (CD)",High,deployment,41
+43,Task,Deploy to Render,"**Goal:** The app runs online as a live demo.
+
+**Branch / PR:** `chore/RP-10-docker`
+
+**Steps:**
+- [ ] Render → New Web Service → deploy an existing image from Docker Hub
+- [ ] Set environment variables on Render (MongoDB Atlas URI, GitHub OAuth, OpenAI, VAPID)
+- [ ] Create a second GitHub OAuth App for production with the Render callback URL
+- [ ] MongoDB Atlas: allow access from Render
+- [ ] Trigger a redeploy after each new image (deploy hook in GitHub Actions)
+
+**Acceptance criteria:**
+- The live URL works, and login with GitHub works
+
+**What you learn:**
+- Hosting a container on a PaaS
+- Different configuration for dev and prod",High,deployment,41
+44,Task,Write README for recruiters,"**Goal:** The repository makes a good first impression.
+
+**Branch / PR:** `docs/RP-10-readme`
+
+**Steps:**
+- [ ] Short description and why the app exists
+- [ ] Screenshots or a GIF from the phone
+- [ ] Live demo link, tech stack, feature list
+- [ ] How to run it locally (with `.env.example`)
+- [ ] Badges: CI, Quality Gate, Coverage
+- [ ] Ask a classmate to read it and give feedback
+
+**Acceptance criteria:**
+- A stranger understands the project in 30 seconds
+
+**What you learn:**
+- Technical writing in English
+- Presenting your work",High,portfolio docs,41
+45,Task,Prepare the capstone presentation (German),"**Goal:** A confident 10–15 minute presentation.
+
+**Steps:**
+- [ ] Structure: Problem → Lösung → Live-Demo → Technologien → Herausforderungen → Ausblick
+- [ ] Write short German notes for each slide
+- [ ] Prepare a demo account with example plants
+- [ ] Practise the talk and typical questions in German with Claude
+- [ ] Record a backup video of the demo in case the internet fails
+
+**Acceptance criteria:**
+- You can give the talk without reading
+
+**What you learn:**
+- Presenting technical work in German
+- Preparing a demo",High,portfolio,41
