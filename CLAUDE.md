@@ -47,6 +47,11 @@ If a requested change conflicts with these documents, point out the conflict bef
 - Bean Validation
 - OpenAI API (care plans and plant health advice)
 
+### Testing
+
+- JUnit 5, Mockito, MockMvc
+- Flapdoodle embedded MongoDB for integration tests
+
 ### Infrastructure
 
 - MongoDB Atlas

@@ -115,6 +115,9 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 
 ## Testing
 
-- Backend unit tests mock the database and external services (Mockito); no database is needed to run them.
+- Backend unit tests mock the database and external services (Mockito).
+- Integration tests (full context, MockMvc, repositories) use an embedded MongoDB started by Flapdoodle (course
+  requirement); each test cleans the collections it uses.
+- Tests never depend on `.env` or an external database, so they run the same locally and in CI.
 - Controller and security behavior is tested with MockMvc against the full application context.
 - Coverage is measured with JaCoCo and analysed in SonarQube Cloud on every push.
