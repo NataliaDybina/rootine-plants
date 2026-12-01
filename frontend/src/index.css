@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@theme {
+    --color-leaf: #007bff;
+    --color-soil: #007bff;
+}
