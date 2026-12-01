@@ -67,6 +67,19 @@ Users should be able to:
 * Mark a plant as watered with one tap; the next watering date is then calculated from the plant's watering interval
 * Change the watering interval of a plant (e.g. if the AI suggestion does not fit)
 
+### Watering before the due date
+
+If a user marks a plant as watered before its next watering date, the application asks for confirmation first:
+
+* It shows when the plant is due (e.g. "It's not due until Saturday") and warns that watering too often is a common
+  reason plants get sick.
+* The user must choose a reason: "Soil feels dry", "Leaves droop", "Hot or sunny", or "Other".
+* The user can confirm ("Water anyway") or cancel ("Not now"). On confirm, the watering is saved together with the reason,
+  and the next watering date is calculated from today.
+* Plants that are due today or overdue are watered with one tap, without this question.
+
+The stored reasons can later be used to suggest a shorter watering interval (see 14. Future Ideas).
+
 ### Watering interval
 
 Each plant has a watering interval in days. It is suggested by the AI care plan when the plant is added
@@ -161,6 +174,7 @@ All plant data belongs to one user. There are no roles or admin area in the firs
 ### Usability
 
 * The application must be usable on mobile devices (mobile-first design).
+* The look and the main screens follow the design prototype (see `design.md`).
 * The user interface is available in English, German, and Russian. Users can switch the language.
 * AI-generated texts (care plans, advice) are created in the user's selected language.
 
@@ -237,6 +251,7 @@ Potential future functionality may include:
 * Photo of each plant and a photo-based health check
 * Sharing a home's plants with other people (e.g. family members)
 * Seasonal care tips (less water in winter)
+* Suggest a shorter watering interval when a plant is often watered early for the same reason
 * Publishing the app for other users, possibly as a paid product
 
 Future ideas should not be implemented unless explicitly requested.
