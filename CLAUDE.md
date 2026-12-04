@@ -18,6 +18,7 @@ It is a capstone project and a portfolio piece, inspired by existing plant-care 
 - `docs/requirements.md` — what the application should do. Read the relevant sections before implementing a feature.
 - `docs/architecture.md` — architecture decisions and their reasons. Update it when a decision changes.
 - `docs/deployment.md` — how to build, deploy, and operate the application.
+- `docs/design.md` — the design prototype (link), colors, fonts, and screen layouts. Follow it when building the UI.
 - `docs/memory.md` — local only (gitignored). Working agreements and a short, dated history of decisions.
 - Tasks are managed in Jira (project key `RP`). Each task describes its steps, acceptance criteria, and branch.
 
