@@ -138,9 +138,11 @@ After making changes:
 
 ## Git
 
-- Setup phase: until the GitHub ruleset for `main` is active (Jira task RP-17), setup commits may go directly to `main`.
-- After that, `main` is protected: never push to `main` directly. All changes go through a pull request
-  that needs one approval from a fellow student and passing checks.
+- Setup phase: until the branch protection rule for `main` is active (Jira task RP-17), setup commits may go directly to `main`.
+- After that, `main` is protected by a classic branch protection rule: never push to `main` directly. All changes go through
+  a pull request that needs one approval from a classmate or coach and passing checks.
+  Reviewers are not collaborators, so GitHub does not count their approval: the owner merges with the admin bypass,
+  but only after an approval and green checks. This is a working agreement, not enforced by GitHub.
 - Keep the number of pull requests small: one pull request per epic or larger feature (as planned in the Jira epic),
   not one per small task. Use several focused commits inside the branch instead.
 - Branch names follow `<type>/<jira-key>-<short-description>`, e.g. `feature/RP-2-authentication`.

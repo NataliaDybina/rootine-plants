@@ -199,9 +199,10 @@ The repository is used to apply for jobs, so it must make a good impression on r
 * Every push and pull request is built and tested automatically (GitHub Actions).
 * Commits follow Conventional Commits; features are developed in branches and merged via pull requests
   (one pull request per epic or larger feature, to keep reviews manageable for classmates).
-* The `main` branch is protected: direct pushes are impossible (also for the repository owner).
-  Every pull request needs at least one approval from a fellow student and passing checks (build, tests,
-  SonarQube Cloud quality gate) before it can be merged.
+* The `main` branch is protected by a classic branch protection rule: changes go only through pull requests.
+  Every pull request needs at least one approval from a classmate or coach and passing checks (build, tests,
+  SonarQube Cloud quality gate) before it is merged. Reviewers are not collaborators, so GitHub does not count
+  their approval; the owner merges with the admin bypass, following this as a working agreement.
 * The live demo should be easy to try: visitors log in with GitHub; an empty account should show a short
   hint on how to add the first plant.
 * No secrets, local notes (`docs/memory.md`), or IDE files are committed.
