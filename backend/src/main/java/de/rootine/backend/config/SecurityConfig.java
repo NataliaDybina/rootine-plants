@@ -1,4 +1,4 @@
-package de.rootine.backend.security;
+package de.rootine.backend.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
