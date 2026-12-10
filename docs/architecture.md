@@ -10,7 +10,8 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 - GitHub Actions builds and pushes the image on every push to `main` and triggers a redeploy on Render (deploy hook).
 - Production uses its own MongoDB Atlas database, separate from development.
 - HTTPS is provided by Render (required for OAuth, PWA installation, and Web Push).
-- During local development, the Vite dev server proxies `/api`, `/oauth2`, and `/login` to the backend (port 8080).
+- During local development, the Vite dev server proxies `/api`, `/oauth2`, and `/login/oauth2` to the backend (port 8080).
+  Only `/login/oauth2`, not all of `/login`, so the React page `/login` still works.
 - Open: whether the free Render plan keeps the backend awake for scheduled reminders (Jira RP-35).
 
 ## Configuration & Secrets
@@ -21,6 +22,9 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 - Variables: `MONGODB_URI`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OPENAI_API_KEY`, `VAPID_PUBLIC_KEY`,
   `VAPID_PRIVATE_KEY`, `FRONTEND_URL` (redirect after login).
 - Development and production use separate GitHub OAuth Apps (different callback URLs).
+- Development callback URL: `http://localhost:8080/login/oauth2/code/github`. The Vite proxy shorthand
+  (`'/oauth2': 'http://localhost:8080'`) sets `changeOrigin: true`, so Spring builds the `redirect_uri` with port 8080.
+  The session cookie still works for the frontend, because cookies for `localhost` do not depend on the port.
 
 ## Authentication
 
@@ -96,6 +100,10 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 - Forecasts are cached for 3 hours.
 - Simple rules adjust `nextWateringAt` for outdoor plants only (rain → later, heat → earlier); the reason is shown to the user.
 - If the weather service is unavailable, the normal interval is used.
+
+## Backend Package Structure
+
+- Packages by layer (as in the course): `config`, `controller`, `service`, `repository`, `model`, `dto`.
 
 ## Frontend Conventions
 
