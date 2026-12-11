@@ -30,9 +30,15 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 
 - Login only via GitHub (Spring Security OAuth2 Login, Authorization Code flow). No passwords are stored.
 - Sessions use the standard Spring session cookie (`JSESSIONID`); sessions are lost on restart, users simply log in again.
-- CSRF protection stays enabled; the frontend sends the CSRF token from the `XSRF-TOKEN` cookie.
-- On the first login an `AppUser` document is created (GitHub id, username, avatar URL); the GitHub id is unique.
-- Endpoints: `GET /api/auth/me` (current user or 401), `POST /api/auth/logout`.
+- CSRF protection stays enabled (`csrf.spa()`): Spring writes the token to the readable `XSRF-TOKEN` cookie, and axios sends it
+  in the `X-XSRF-TOKEN` header automatically. POST/PUT/DELETE without a valid token return 403.
+- On the first login an `AppUser` document is created (GitHub id, username, avatar URL, `createdAt`). The GitHub id is the
+  document's `_id`, so it is unique without an extra index. Username and avatar URL are updated on every login; `createdAt`
+  is set once from the injected `Clock`.
+- `CustomOAuth2UserService` (runs once per login) passes the GitHub user to `AppUserService.updateOrCreate`, so the logic
+  can be unit-tested with Mockito.
+- Endpoints: `GET /api/auth/me` (current user from the `AppUser` document, or 401 when there is no session or no stored user),
+  `POST /api/auth/logout` (invalidates the session, deletes `JSESSIONID`, returns 200 instead of a redirect).
 - Unauthenticated API calls return 401 (no redirect), so the frontend can show its login page.
 
 ## Authorization
