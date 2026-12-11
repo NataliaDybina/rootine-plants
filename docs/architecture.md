@@ -22,9 +22,12 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 - Variables: `MONGODB_URI`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OPENAI_API_KEY`, `VAPID_PUBLIC_KEY`,
   `VAPID_PRIVATE_KEY`, `FRONTEND_URL` (redirect after login).
 - Development and production use separate GitHub OAuth Apps (different callback URLs).
-- Development callback URL: `http://localhost:8080/login/oauth2/code/github`. The Vite proxy shorthand
-  (`'/oauth2': 'http://localhost:8080'`) sets `changeOrigin: true`, so Spring builds the `redirect_uri` with port 8080.
-  The session cookie still works for the frontend, because cookies for `localhost` do not depend on the port.
+- Development OAuth App callback URL: `http://localhost:5173/login/oauth2/code/github`.
+  The Vite proxy shorthand (`'/oauth2': 'http://localhost:8080'`) sets `changeOrigin: true`, so Spring sends GitHub a
+  `redirect_uri` with port 8080. GitHub accepts a different port for loopback addresses (`localhost`), so a successful
+  login returns to port 8080. A cancelled login returns to the registered URL on port 5173; the proxy forwards
+  `/login/oauth2` to Spring, which then redirects to `FRONTEND_URL/login?error`.
+  The session cookie works on both ports, because cookies for `localhost` do not depend on the port.
 
 ## Authentication
 
