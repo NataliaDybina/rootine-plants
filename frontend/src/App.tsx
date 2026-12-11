@@ -6,6 +6,7 @@ import axios from 'axios'
 import {useEffect, useState} from "react";
 import ProtectedRoute from "./ProtectedRoute.tsx";
 import type {User} from "./types.ts";
+import ProfilePage from "./pages/ProfilePage.tsx";
 
 function App() {
 
@@ -41,7 +42,8 @@ function App() {
         <Routes>
             <Route path="/login" element={<LoginPage/>}/>
             <Route element={<ProtectedRoute user={user}/>}>
-                <Route path="/" element={<HomePage onLogout={handleLogout}/>}/>
+                <Route path="/" element={<HomePage/>}/>
+                <Route path="/profile" element={<ProfilePage onLogout={handleLogout}/>}/>
             </Route>
         </Routes>
     )

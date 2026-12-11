@@ -10,6 +10,6 @@ export default function ProtectedRoute(props: Readonly<ProtectedRouteProps>) {
         return <h3>Loading...</h3>
     }
     return (
-        props.user ? <Outlet/> : <Navigate to={"/login"}/>
+        props.user ? <Outlet context={props.user}/> : <Navigate to={"/login"}/>
     )
 }
