@@ -32,6 +32,7 @@ If a requested change conflicts with these documents, point out the conflict bef
 - TypeScript
 - Vite
 - React Router
+- axios (HTTP client; sends the CSRF token automatically)
 - Tailwind CSS v4 (via the `@tailwindcss/vite` plugin)
 - i18next / react-i18next (English, German, Russian)
 - vite-plugin-pwa (installable PWA, Web Push)

@@ -10,7 +10,8 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 - GitHub Actions builds and pushes the image on every push to `main` and triggers a redeploy on Render (deploy hook).
 - Production uses its own MongoDB Atlas database, separate from development.
 - HTTPS is provided by Render (required for OAuth, PWA installation, and Web Push).
-- During local development, the Vite dev server proxies `/api`, `/oauth2`, and `/login` to the backend (port 8080).
+- During local development, the Vite dev server proxies `/api`, `/oauth2`, and `/login/oauth2` to the backend (port 8080).
+  Only `/login/oauth2`, not all of `/login`, so the React page `/login` still works.
 - Open: whether the free Render plan keeps the backend awake for scheduled reminders (Jira RP-35).
 
 ## Configuration & Secrets
@@ -21,14 +22,26 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 - Variables: `MONGODB_URI`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OPENAI_API_KEY`, `VAPID_PUBLIC_KEY`,
   `VAPID_PRIVATE_KEY`, `FRONTEND_URL` (redirect after login).
 - Development and production use separate GitHub OAuth Apps (different callback URLs).
+- Development OAuth App callback URL: `http://localhost:5173/login/oauth2/code/github`.
+  The Vite proxy shorthand (`'/oauth2': 'http://localhost:8080'`) sets `changeOrigin: true`, so Spring sends GitHub a
+  `redirect_uri` with port 8080. GitHub accepts a different port for loopback addresses (`localhost`), so a successful
+  login returns to port 8080. A cancelled login returns to the registered URL on port 5173; the proxy forwards
+  `/login/oauth2` to Spring, which then redirects to `FRONTEND_URL/login?error`.
+  The session cookie works on both ports, because cookies for `localhost` do not depend on the port.
 
 ## Authentication
 
 - Login only via GitHub (Spring Security OAuth2 Login, Authorization Code flow). No passwords are stored.
 - Sessions use the standard Spring session cookie (`JSESSIONID`); sessions are lost on restart, users simply log in again.
-- CSRF protection stays enabled; the frontend sends the CSRF token from the `XSRF-TOKEN` cookie.
-- On the first login an `AppUser` document is created (GitHub id, username, avatar URL); the GitHub id is unique.
-- Endpoints: `GET /api/auth/me` (current user or 401), `POST /api/auth/logout`.
+- CSRF protection stays enabled (`csrf.spa()`): Spring writes the token to the readable `XSRF-TOKEN` cookie, and axios sends it
+  in the `X-XSRF-TOKEN` header automatically. POST/PUT/DELETE without a valid token return 403.
+- On the first login an `AppUser` document is created (GitHub id, username, avatar URL, `createdAt`). The GitHub id is the
+  document's `_id`, so it is unique without an extra index. Username and avatar URL are updated on every login; `createdAt`
+  is set once from the injected `Clock`.
+- `CustomOAuth2UserService` (runs once per login) passes the GitHub user to `AppUserService.updateOrCreate`, so the logic
+  can be unit-tested with Mockito.
+- Endpoints: `GET /api/auth/me` (current user from the `AppUser` document, or 401 when there is no session or no stored user),
+  `POST /api/auth/logout` (invalidates the session, deletes `JSESSIONID`, returns 200 instead of a redirect).
 - Unauthenticated API calls return 401 (no redirect), so the frontend can show its login page.
 
 ## Authorization
@@ -96,6 +109,10 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 - Forecasts are cached for 3 hours.
 - Simple rules adjust `nextWateringAt` for outdoor plants only (rain → later, heat → earlier); the reason is shown to the user.
 - If the weather service is unavailable, the normal interval is used.
+
+## Backend Package Structure
+
+- Packages by layer (as in the course): `config`, `controller`, `service`, `repository`, `model`, `dto`.
 
 ## Frontend Conventions
 

@@ -3,4 +3,12 @@
 @theme {
     --color-leaf: #007bff;
     --color-soil: #007bff;
+    --color-page: #EDF3EB;
+    --color-primary: #2F7A4F;
+    --color-ink: #1F3A2B;
+    --color-ink-soft: #4F6B58;
+    --color-leaf-light: #DCEBD8;
+    --color-card-border: #CFDDCB;
+    --color-danger: #A63E26;
+    --color-danger-border: #E9B3A5;
 }
