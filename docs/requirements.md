@@ -90,7 +90,7 @@ The watering need depends on where the plant stands, so each plant has:
 * **Location:** indoors or outdoors (balcony, terrace, garden)
 * **Room** (optional, free text): e.g. "Kitchen", "Bedroom"
 * **Window direction:** north, east, south, or west (for outdoor plants: the direction the balcony or terrace faces)
-* **Distance from the window** (indoor plants only): on the windowsill, less than 1 m, 1–2 m, or more than 2 m
+* **Distance from the window** (indoor plants only): right at the window (on the windowsill, the floor or a stand), less than 1 m, 1–2 m, or more than 2 m
 
 Users do not have to know the "light level" of a plant; it is derived from the window direction and the distance.
 The AI care plan uses the species and these location details to suggest the watering interval and light advice

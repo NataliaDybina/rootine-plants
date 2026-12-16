@@ -53,7 +53,7 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 ## Plants
 
 - Collection `plants`: id, userId (indexed), name, species, location (`INDOOR`/`OUTDOOR`), room,
-  windowDirection (`NORTH`/`EAST`/`SOUTH`/`WEST`), windowDistance (`WINDOWSILL`/`UNDER_1M`/`ONE_TO_TWO_M`/`OVER_2M`),
+  windowDirection (`NORTH`/`EAST`/`SOUTH`/`WEST`), windowDistance (`AT_WINDOW`/`UNDER_1M`/`ONE_TO_TWO_M`/`OVER_2M`),
   notes, wateringIntervalDays, lastWateredAt, nextWateringAt, carePlan (embedded), createdAt.
 - `windowDistance` is not used for outdoor plants.
 - No limit on the number of plants.

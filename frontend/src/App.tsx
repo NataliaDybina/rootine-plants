@@ -1,12 +1,13 @@
 import './App.css'
 import {Route, Routes, useNavigate} from 'react-router'
-import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import axios from 'axios'
 import {useEffect, useState} from "react";
 import ProtectedRoute from "./ProtectedRoute.tsx";
 import type {User} from "./types.ts";
 import ProfilePage from "./pages/ProfilePage.tsx";
+import PlantListPage from "./pages/PlantListPage.tsx";
+import HomePage from "./pages/HomePage.tsx";
 
 function App() {
 
@@ -43,6 +44,7 @@ function App() {
             <Route path="/login" element={<LoginPage/>}/>
             <Route element={<ProtectedRoute user={user}/>}>
                 <Route path="/" element={<HomePage/>}/>
+                <Route path="/plants" element={<PlantListPage/>}/>
                 <Route path="/profile" element={<ProfilePage onLogout={handleLogout}/>}/>
             </Route>
         </Routes>
