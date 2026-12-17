@@ -3,9 +3,11 @@ package de.rootine.backend.dto;
 import de.rootine.backend.model.Location;
 import de.rootine.backend.model.WindowDirection;
 import de.rootine.backend.model.WindowDistance;
+import lombok.Builder;
 
 import java.time.Instant;
 
+@Builder(toBuilder = true)
 public record PlantResponse(String id,
                             String name,
                             String species,
@@ -18,6 +20,5 @@ public record PlantResponse(String id,
                             Instant lastWateredAt,
                             Instant nextWateringAt,
                             Instant createdAt
-
 ) {
 }
