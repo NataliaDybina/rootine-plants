@@ -44,7 +44,7 @@ public class PlantService {
                 .windowDirection(plantRequest.windowDirection())
                 .windowDistance(plantRequest.windowDistance())
                 .notes(plantRequest.notes())
-                .lastWateredAt(plantRequest.lastWateredAt() != null ? plantRequest.lastWateredAt() : Instant.now(clock))
+                .lastWateredAt(plantRequest.lastWateredAt())
                 .createdAt(Instant.now(clock))
                 .build();
         return toPlantResponse(plantRepo.save(plant));

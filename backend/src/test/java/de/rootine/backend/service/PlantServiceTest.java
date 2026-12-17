@@ -41,10 +41,44 @@ class PlantServiceTest {
     }
 
     @Test
-    void createNewPlant_returnsPlant() {
+    void createPlant_returnsPlant() {
         PlantRequest plantRequest = plantRequest("Asterix");
         String fixedId = "1";
         PlantResponse expectedResponse = plantResponse(fixedId, "Asterix");
+        when(idService.randomUUID()).thenReturn(fixedId);
+        when(repo.save(any(Plant.class))).thenAnswer(i -> i.getArgument(0));
+
+        PlantResponse actualResponse = service.createPlant("user1", plantRequest);
+
+        assertEquals(expectedResponse, actualResponse);
+        verify(repo).save(any(Plant.class));
+        verify(idService).randomUUID();
+    }
+
+    @Test
+    void createPlant_withoutLastWatered_keepsItNull() {
+        PlantRequest plantRequest = PlantRequest.builder()
+                .name("testName")
+                .species("Monstera deliciosa")
+                .location(Location.INDOOR)
+                .room("Kitchen")
+                .windowDirection(WindowDirection.EAST)
+                .windowDistance(WindowDistance.AT_WINDOW)
+                .notes("Likes bright light")
+                .build();
+        String fixedId = "1";
+        PlantResponse expectedResponse = PlantResponse.builder()
+                .id(fixedId)
+                .name("testName")
+                .species("Monstera deliciosa")
+                .location(Location.INDOOR)
+                .room("Kitchen")
+                .windowDirection(WindowDirection.EAST)
+                .windowDistance(WindowDistance.AT_WINDOW)
+                .notes("Likes bright light")
+                .createdAt(Instant.parse("2026-12-01T10:00:00Z"))
+                .build();
+
         when(idService.randomUUID()).thenReturn(fixedId);
         when(repo.save(any(Plant.class))).thenAnswer(i -> i.getArgument(0));
 

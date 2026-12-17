@@ -110,7 +110,50 @@ class PlantControllerTest {
                                 }
                                 """)
                 )
-                .andExpect(MockMvcResultMatchers.status().is4xxClientError());
+                .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").exists());
     }
 
+    @Test
+    void createPlant_withoutLogin_returns401() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/plants")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "name" : "Kitchen Monstera",
+                                    "species" : "Monstera deliciosa",
+                                    "location" : "INDOOR",
+                                    "room": "Kitchen",
+                                    "windowDirection": "EAST",
+                                    "windowDistance": "AT_WINDOW",
+                                    "notes": "Likes bright light",
+                                    "lastWateredAt": "2026-12-09T10:00:00Z"
+                                }
+                                """)
+                )
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized());
+    }
+
+    @Test
+    void createPlant_withoutLocation_returns400() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/plants")
+                        .with(oauth2Login().attributes(a -> a.put("sub", "user1")))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "name" : "Kitchen Monstera",
+                                    "species" : "Monstera deliciosa",
+                                    "room": "Kitchen",
+                                    "windowDirection": "EAST",
+                                    "windowDistance": "AT_WINDOW",
+                                    "notes": "Likes bright light",
+                                    "lastWateredAt": "2026-12-09T10:00:00Z"
+                                }
+                                """)
+                )
+                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
+                .andExpect(jsonPath("$.errors.location").exists());
+    }
 }

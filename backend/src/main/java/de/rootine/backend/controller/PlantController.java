@@ -28,7 +28,7 @@ public class PlantController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PlantResponse createNewPlant(@AuthenticationPrincipal OAuth2User user, @Valid @RequestBody PlantRequest plantRequest) {
+    public PlantResponse createPlant(@AuthenticationPrincipal OAuth2User user, @Valid @RequestBody PlantRequest plantRequest) {
         return plantService.createPlant(user.getName(), plantRequest);
     }
 }
