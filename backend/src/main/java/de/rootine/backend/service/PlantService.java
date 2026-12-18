@@ -55,4 +55,20 @@ public class PlantService {
         return plantRepo.findByIdAndUserId(id, userId).map(PlantService::toPlantResponse)
                 .orElseThrow(() -> new PlantNotFoundException(id));
     }
+
+    // id, userId, createdAt and the watering dates are never changed by an edit.
+    public PlantResponse updatePlant(String id, String userId, PlantRequest plantRequest) {
+        Plant plant = plantRepo.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new PlantNotFoundException(id));
+        Plant updatedPlant = plant.toBuilder()
+                .name(plantRequest.name())
+                .species(plantRequest.species())
+                .location(plantRequest.location())
+                .room(plantRequest.room())
+                .windowDirection(plantRequest.windowDirection())
+                .windowDistance(plantRequest.windowDistance())
+                .notes(plantRequest.notes())
+                .build();
+        return toPlantResponse(plantRepo.save(updatedPlant));
+    }
 }

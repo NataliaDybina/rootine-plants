@@ -36,4 +36,11 @@ public class PlantController {
     public PlantResponse getPlantById(@AuthenticationPrincipal OAuth2User user, @PathVariable String id) {
         return plantService.findByIdAndUserId(id, user.getName());
     }
+
+    @PutMapping("/{id}")
+    public PlantResponse updatePlant(@AuthenticationPrincipal OAuth2User user,
+                                     @PathVariable String id,
+                                     @Valid @RequestBody PlantRequest plantRequest) {
+        return plantService.updatePlant(id, user.getName(), plantRequest);
+    }
 }

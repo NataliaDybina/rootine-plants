@@ -19,6 +19,7 @@ import java.util.Optional;
 import static de.rootine.backend.PlantTestData.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 class PlantServiceTest {
@@ -109,5 +110,37 @@ class PlantServiceTest {
         when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.empty());
 
         assertThrows(PlantNotFoundException.class, () -> service.findByIdAndUserId("1", "user1"));
+    }
+
+    @Test
+    void updatePlant_changesEditableFieldsAndKeepsTheRest() {
+        Plant storedPlant = plant("1", "user1", "Kitchen Monstera");
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.of(storedPlant));
+        when(repo.save(any(Plant.class))).thenAnswer(i -> i.getArgument(0));
+        PlantRequest request = plantRequest("Living room Monstera").toBuilder()
+                .room("Living room")
+                .windowDistance(WindowDistance.ONE_TO_TWO_M)
+                .lastWateredAt(null)
+                .build();
+
+        PlantResponse actual = service.updatePlant("1", "user1", request);
+
+        PlantResponse expected = new PlantResponse("1", "Living room Monstera", "Monstera deliciosa",
+                Location.INDOOR, "Living room", WindowDirection.EAST, WindowDistance.ONE_TO_TWO_M,
+                "Likes bright light", 7,
+                Instant.parse("2026-12-09T10:00:00Z"),
+                Instant.parse("2026-12-16T10:00:00Z"),
+                Instant.parse("2026-12-01T10:00:00Z"));
+        assertEquals(expected, actual);
+        verify(repo).save(argThat(saved -> "user1".equals(saved.userId())));
+    }
+
+    @Test
+    void updatePlant_unknownId_throwsPlantNotFound() {
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.empty());
+        PlantRequest request = plantRequest("Kitchen Monstera");
+
+        assertThrows(PlantNotFoundException.class, () -> service.updatePlant("1", "user1", request));
+        verify(repo, never()).save(any(Plant.class));
     }
 }
