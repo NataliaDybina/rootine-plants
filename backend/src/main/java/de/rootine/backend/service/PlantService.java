@@ -2,6 +2,7 @@ package de.rootine.backend.service;
 
 import de.rootine.backend.dto.PlantRequest;
 import de.rootine.backend.dto.PlantResponse;
+import de.rootine.backend.exception.PlantNotFoundException;
 import de.rootine.backend.model.Plant;
 import de.rootine.backend.repository.PlantRepo;
 import org.springframework.stereotype.Service;
@@ -48,5 +49,10 @@ public class PlantService {
                 .createdAt(Instant.now(clock))
                 .build();
         return toPlantResponse(plantRepo.save(plant));
+    }
+
+    public PlantResponse findByIdAndUserId(String id, String userId) {
+        return plantRepo.findByIdAndUserId(id, userId).map(PlantService::toPlantResponse)
+                .orElseThrow(() -> new PlantNotFoundException(id));
     }
 }

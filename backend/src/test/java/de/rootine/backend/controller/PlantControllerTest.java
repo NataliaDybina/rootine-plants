@@ -174,4 +174,32 @@ class PlantControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(jsonPath("$.windowDistance").doesNotExist());
     }
+
+    @Test
+    void getPlantById_returnsPlant() throws Exception {
+        repo.save(plant("1", "user1", "Kitchen Monstera"));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/plants/1")
+                        .with(oauth2Login().attributes(a -> a.put("sub", "user1"))))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(jsonPath("$.name").value("Kitchen Monstera"));
+    }
+
+    @Test
+    void getPlantById_unknownId_returns404() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/plants/1")
+                        .with(oauth2Login().attributes(a -> a.put("sub", "user1"))))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+
+    @Test
+    void getPlantById_ofAnotherUser_returns404() throws Exception {
+        repo.save(plant("1", "user1", "Kitchen Monstera"));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/plants/1")
+                        .with(oauth2Login().attributes(a -> a.put("sub", "user2"))))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+
+
 }

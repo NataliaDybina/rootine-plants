@@ -2,6 +2,7 @@ package de.rootine.backend.service;
 
 import de.rootine.backend.dto.PlantRequest;
 import de.rootine.backend.dto.PlantResponse;
+import de.rootine.backend.exception.PlantNotFoundException;
 import de.rootine.backend.model.Location;
 import de.rootine.backend.model.Plant;
 import de.rootine.backend.model.WindowDirection;
@@ -13,6 +14,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 
 import static de.rootine.backend.PlantTestData.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -89,4 +91,23 @@ class PlantServiceTest {
         verify(idService).randomUUID();
     }
 
+    @Test
+    void findByIdAndUserId_returnsPlantAsResponse() {
+        Plant plant = plant("1", "user1", "Kitchen Monstera");
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.of(plant));
+
+        PlantResponse actualPlant = service.findByIdAndUserId("1", "user1");
+
+        PlantResponse expectedPlant = new PlantResponse("1", "Kitchen Monstera", "Monstera deliciosa",
+                Location.INDOOR, "Kitchen", WindowDirection.EAST, WindowDistance.AT_WINDOW, "Likes bright light", 7,
+                plant.lastWateredAt(), plant.nextWateringAt(), plant.createdAt());
+        assertEquals(expectedPlant, actualPlant);
+    }
+
+    @Test
+    void findByIdAndUserId_unknownId_throwsPlantNotFound() {
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.empty());
+
+        assertThrows(PlantNotFoundException.class, () -> service.findByIdAndUserId("1", "user1"));
+    }
 }
