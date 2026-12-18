@@ -19,7 +19,7 @@ public record PlantRequest(
         String room,
         @NotNull
         WindowDirection windowDirection,
-        @NotNull
+        // optional: not used for outdoor plants
         WindowDistance windowDistance,
         String notes,
         Instant lastWateredAt

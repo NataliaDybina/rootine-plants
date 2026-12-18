@@ -8,6 +8,7 @@ import type {User} from "./types.ts";
 import ProfilePage from "./pages/ProfilePage.tsx";
 import PlantListPage from "./pages/PlantListPage.tsx";
 import HomePage from "./pages/HomePage.tsx";
+import AddPlantPage from "./pages/AddPlantPage.tsx";
 
 function App() {
 
@@ -45,6 +46,7 @@ function App() {
             <Route element={<ProtectedRoute user={user}/>}>
                 <Route path="/" element={<HomePage/>}/>
                 <Route path="/plants" element={<PlantListPage/>}/>
+                <Route path="/plants/new" element={<AddPlantPage/>}/>
                 <Route path="/profile" element={<ProfilePage onLogout={handleLogout}/>}/>
             </Route>
         </Routes>

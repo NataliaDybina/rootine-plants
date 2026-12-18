@@ -153,7 +153,25 @@ class PlantControllerTest {
                                 }
                                 """)
                 )
-                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
+                .andExpect(MockMvcResultMatchers.status().isBadRequest())
                 .andExpect(jsonPath("$.errors.location").exists());
+    }
+
+    @Test
+    void createPlant_outdoorWithoutWindowDistance_returns201() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/plants")
+                        .with(oauth2Login().attributes(a -> a.put("sub", "user1")))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "name" : "Balcony rosemary",
+                                    "location" : "OUTDOOR",
+                                    "windowDirection": "SOUTH"
+                                }
+                                """)
+                )
+                .andExpect(MockMvcResultMatchers.status().isCreated())
+                .andExpect(jsonPath("$.windowDistance").doesNotExist());
     }
 }
