@@ -92,9 +92,16 @@ The watering need depends on where the plant stands, so each plant has:
 * **Window direction:** north, east, south, or west (for outdoor plants: the direction the balcony or terrace faces)
 * **Distance from the window** (indoor plants only): right at the window (on the windowsill, the floor or a stand), less than 1 m, 1–2 m, or more than 2 m
 
+The pot and the air around the plant also change how fast the soil dries out, so each plant can have (all optional,
+because not every user knows them):
+
+* **Pot size:** small, medium, or large (a small pot dries out faster)
+* **Pot material:** plastic, ceramic, or terracotta (terracotta dries out faster)
+* **Near a heater:** yes or no (dry, warm air in the heating season)
+
 Users do not have to know the "light level" of a plant; it is derived from the window direction and the distance.
-The AI care plan uses the species and these location details to suggest the watering interval and light advice
-(e.g. "move closer to the window").
+The AI care plan uses the species, these location and pot details, the notes and the current date (season)
+to suggest the watering interval and light advice (e.g. "move closer to the window").
 
 ### Weather adjustment
 
