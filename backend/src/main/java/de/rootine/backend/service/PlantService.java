@@ -5,6 +5,7 @@ import de.rootine.backend.dto.PlantResponse;
 import de.rootine.backend.exception.PlantNotFoundException;
 import de.rootine.backend.model.Plant;
 import de.rootine.backend.repository.PlantRepo;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -12,22 +13,29 @@ import java.time.Instant;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class PlantService {
 
     private final PlantRepo plantRepo;
     private final Clock clock;
     private final IdService idService;
 
-    public PlantService(PlantRepo plantRepo, Clock clock, IdService idService) {
-        this.plantRepo = plantRepo;
-        this.clock = clock;
-        this.idService = idService;
-    }
 
-    static PlantResponse toPlantResponse(Plant plant) {
-        return new PlantResponse(plant.id(), plant.name(), plant.species(), plant.location(), plant.room(),
-                plant.windowDirection(), plant.windowDistance(), plant.notes(),
-                plant.wateringIntervalDays(), plant.lastWateredAt(), plant.nextWateringAt(), plant.createdAt());
+    private static PlantResponse toPlantResponse(Plant plant) {
+        return PlantResponse.builder()
+                .id(plant.id())
+                .name(plant.name())
+                .species(plant.species())
+                .location(plant.location())
+                .room(plant.room())
+                .windowDirection(plant.windowDirection())
+                .windowDistance(plant.windowDistance())
+                .notes(plant.notes())
+                .wateringIntervalDays(plant.wateringIntervalDays())
+                .lastWateredAt(plant.lastWateredAt())
+                .nextWateringAt(plant.nextWateringAt())
+                .createdAt(plant.createdAt())
+                .build();
     }
 
     public List<PlantResponse> findAllByUserId(String userId) {
