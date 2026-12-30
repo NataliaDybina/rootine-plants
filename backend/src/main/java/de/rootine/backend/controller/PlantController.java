@@ -31,4 +31,22 @@ public class PlantController {
     public PlantResponse createPlant(@AuthenticationPrincipal OAuth2User user, @Valid @RequestBody PlantRequest plantRequest) {
         return plantService.createPlant(user.getName(), plantRequest);
     }
+
+    @GetMapping("/{id}")
+    public PlantResponse getPlantById(@AuthenticationPrincipal OAuth2User user, @PathVariable String id) {
+        return plantService.findByIdAndUserId(id, user.getName());
+    }
+
+    @PutMapping("/{id}")
+    public PlantResponse updatePlant(@AuthenticationPrincipal OAuth2User user,
+                                     @PathVariable String id,
+                                     @Valid @RequestBody PlantRequest plantRequest) {
+        return plantService.updatePlant(id, user.getName(), plantRequest);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePlant(@AuthenticationPrincipal OAuth2User user, @PathVariable String id) {
+        plantService.deletePlant(id, user.getName());
+    }
 }

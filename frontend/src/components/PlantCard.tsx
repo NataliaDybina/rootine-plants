@@ -1,5 +1,6 @@
 import type {Plant} from "../types.ts";
 import {Link} from "react-router";
+import {formatNextWatering} from "../dates.ts";
 
 type PlantCardProps = {
     plant: Plant
@@ -21,11 +22,4 @@ export default function PlantCard({plant}: Readonly<PlantCardProps>) {
             {formatNextWatering(plant.nextWateringAt)}
         </p>
     </Link>)
-}
-
-function formatNextWatering(date: string | null) {
-    if (date === null) {
-        return "Water today"
-    }
-    return new Date(date).toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short"})
 }

@@ -2,6 +2,7 @@ package de.rootine.backend.service;
 
 import de.rootine.backend.dto.PlantRequest;
 import de.rootine.backend.dto.PlantResponse;
+import de.rootine.backend.exception.PlantNotFoundException;
 import de.rootine.backend.model.Location;
 import de.rootine.backend.model.Plant;
 import de.rootine.backend.model.WindowDirection;
@@ -13,10 +14,12 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 
 import static de.rootine.backend.PlantTestData.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 class PlantServiceTest {
@@ -89,4 +92,72 @@ class PlantServiceTest {
         verify(idService).randomUUID();
     }
 
+    @Test
+    void findByIdAndUserId_returnsPlantAsResponse() {
+        Plant plant = plant("1", "user1", "Kitchen Monstera");
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.of(plant));
+
+        PlantResponse actualPlant = service.findByIdAndUserId("1", "user1");
+
+        PlantResponse expectedPlant = new PlantResponse("1", "Kitchen Monstera", "Monstera deliciosa",
+                Location.INDOOR, "Kitchen", WindowDirection.EAST, WindowDistance.AT_WINDOW, "Likes bright light", 7,
+                plant.lastWateredAt(), plant.nextWateringAt(), plant.createdAt());
+        assertEquals(expectedPlant, actualPlant);
+    }
+
+    @Test
+    void findByIdAndUserId_unknownId_throwsPlantNotFound() {
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.empty());
+
+        assertThrows(PlantNotFoundException.class, () -> service.findByIdAndUserId("1", "user1"));
+    }
+
+    @Test
+    void updatePlant_changesEditableFieldsAndKeepsTheRest() {
+        Plant storedPlant = plant("1", "user1", "Kitchen Monstera");
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.of(storedPlant));
+        when(repo.save(any(Plant.class))).thenAnswer(i -> i.getArgument(0));
+        PlantRequest request = plantRequest("Living room Monstera").toBuilder()
+                .room("Living room")
+                .windowDistance(WindowDistance.ONE_TO_TWO_M)
+                .lastWateredAt(null)
+                .build();
+
+        PlantResponse actual = service.updatePlant("1", "user1", request);
+
+        PlantResponse expected = new PlantResponse("1", "Living room Monstera", "Monstera deliciosa",
+                Location.INDOOR, "Living room", WindowDirection.EAST, WindowDistance.ONE_TO_TWO_M,
+                "Likes bright light", 7,
+                Instant.parse("2026-12-09T10:00:00Z"),
+                Instant.parse("2026-12-16T10:00:00Z"),
+                Instant.parse("2026-12-01T10:00:00Z"));
+        assertEquals(expected, actual);
+        verify(repo).save(argThat(saved -> "user1".equals(saved.userId())));
+    }
+
+    @Test
+    void updatePlant_unknownId_throwsPlantNotFound() {
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.empty());
+        PlantRequest request = plantRequest("Kitchen Monstera");
+
+        assertThrows(PlantNotFoundException.class, () -> service.updatePlant("1", "user1", request));
+        verify(repo, never()).save(any(Plant.class));
+    }
+
+    @Test
+    void deletePlant_removesPlant() {
+        Plant storedPlant = plant("1", "user1", "Kitchen Monstera");
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.of(storedPlant));
+
+        service.deletePlant("1", "user1");
+
+        verify(repo, times(1)).deleteById("1");
+    }
+
+    @Test
+    void deletePlant_unknownId_throwsPlantNotFound() {
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.empty());
+        assertThrows(PlantNotFoundException.class, () -> service.deletePlant("1", "user1"));
+        verify(repo, never()).deleteById("1");
+    }
 }
