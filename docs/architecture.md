@@ -53,9 +53,12 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 ## Plants
 
 - Collection `plants`: id, userId (indexed), name, species, location (`INDOOR`/`OUTDOOR`), room,
-  windowDirection (`NORTH`/`EAST`/`SOUTH`/`WEST`), windowDistance (`WINDOWSILL`/`UNDER_1M`/`ONE_TO_TWO_M`/`OVER_2M`),
+  windowDirection (`NORTH`/`EAST`/`SOUTH`/`WEST`), windowDistance (`AT_WINDOW`/`UNDER_1M`/`ONE_TO_TWO_M`/`OVER_2M`),
+  potSize (`SMALL`/`MEDIUM`/`LARGE`), potMaterial (`PLASTIC`/`CERAMIC`/`TERRACOTTA`), nearHeater (Boolean),
   notes, wateringIntervalDays, lastWateredAt, nextWateringAt, carePlan (embedded), createdAt.
 - `windowDistance` is not used for outdoor plants.
+- `potSize`, `potMaterial` and `nearHeater` are optional (`null` = unknown); they are added with the AI care plan (epic 5).
+  Existing plants need no migration: missing fields are read as `null`.
 - No limit on the number of plants.
 
 | Endpoint | Behavior |
@@ -83,6 +86,8 @@ Decisions that complement `requirements.md`. Update this file when a decision ch
 
 - The OpenAI API is called through an `AiClient` interface; tests use a mock.
 - A small, inexpensive model is used, with a timeout and a max token limit; the monthly limit is set in the OpenAI dashboard.
+- The prompt contains the species, location details, pot details, notes, the current date (for the season) and the
+  user's language.
 - The AI returns JSON, which is parsed into a `CarePlan` record (watering interval, light, fertilizer, repotting).
 - The care plan is stored in the plant document; the AI is only called when a plant is created or the user regenerates
   the plan or asks for health advice.
