@@ -143,4 +143,21 @@ class PlantServiceTest {
         assertThrows(PlantNotFoundException.class, () -> service.updatePlant("1", "user1", request));
         verify(repo, never()).save(any(Plant.class));
     }
+
+    @Test
+    void deletePlant_removesPlant() {
+        Plant storedPlant = plant("1", "user1", "Kitchen Monstera");
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.of(storedPlant));
+
+        service.deletePlant("1", "user1");
+
+        verify(repo, times(1)).deleteById("1");
+    }
+
+    @Test
+    void deletePlant_unknownId_throwsPlantNotFound() {
+        when(repo.findByIdAndUserId("1", "user1")).thenReturn(Optional.empty());
+        assertThrows(PlantNotFoundException.class, () -> service.deletePlant("1", "user1"));
+        verify(repo, never()).deleteById("1");
+    }
 }

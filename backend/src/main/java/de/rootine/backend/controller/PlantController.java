@@ -43,4 +43,10 @@ public class PlantController {
                                      @Valid @RequestBody PlantRequest plantRequest) {
         return plantService.updatePlant(id, user.getName(), plantRequest);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePlant(@AuthenticationPrincipal OAuth2User user, @PathVariable String id) {
+        plantService.deletePlant(id, user.getName());
+    }
 }

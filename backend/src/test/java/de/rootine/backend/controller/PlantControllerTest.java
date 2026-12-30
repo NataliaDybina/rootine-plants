@@ -16,6 +16,7 @@ import java.util.List;
 
 import static de.rootine.backend.PlantTestData.plant;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -230,5 +231,30 @@ class PlantControllerTest {
                 .andExpect(jsonPath("$.errors.name").exists());
 
         assertEquals("Kitchen Monstera", repo.findAll().getFirst().name());
+    }
+
+    @Test
+    void deletePlant_returns204AndRemovesPlant() throws Exception {
+        repo.save(plant("1", "user1", "Kitchen Monstera"));
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/plants/1")
+                        .with(oauth2Login().attributes(a -> a.put("sub", "user1")))
+                        .with(csrf())
+                )
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+
+        assertTrue(repo.findAll().isEmpty());
+    }
+
+    @Test
+    void deletePlant_ofAnotherUser_returns404AndKeepsPlant() throws Exception {
+        repo.save(plant("1", "user1", "Kitchen Monstera"));
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/plants/1")
+                        .with(oauth2Login().attributes(a -> a.put("sub", "user2")))
+                        .with(csrf()))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+
+        assertEquals(1, repo.findAll().size());
     }
 }

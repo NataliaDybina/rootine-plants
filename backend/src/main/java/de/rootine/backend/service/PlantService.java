@@ -71,4 +71,10 @@ public class PlantService {
                 .build();
         return toPlantResponse(plantRepo.save(updatedPlant));
     }
+
+    public void deletePlant(String id, String userId) {
+        plantRepo.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new PlantNotFoundException(id));
+        plantRepo.deleteById(id);
+    }
 }

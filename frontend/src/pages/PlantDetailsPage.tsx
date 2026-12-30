@@ -1,15 +1,22 @@
-import {Link, useParams} from "react-router";
+import {Link, useNavigate, useParams} from "react-router";
 import {Card, Chip} from "../components/ui.tsx";
 import {useEffect, useState} from "react";
-import axios from "axios";
+import axios, {type AxiosError} from "axios";
 import type {Plant} from "../types.ts";
 import {locationLabels, windowDirectionLabels, windowDistanceLabels} from "../labels.ts";
 import {formatInterval, formatLastWatered, formatNextWatering} from "../dates.ts";
+import ConfirmModal from "../components/ConfirmModal.tsx";
+import {type ProblemDetailResponse} from "../api.ts";
 
 export default function PlantDetailsPage() {
     const {id: plantId} = useParams();
+    const navigate = useNavigate()
     const [plant, setPlant] = useState<Plant | undefined>(undefined);
     const [error, setError] = useState<"notFound" | "failed">()
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const [deleting, setDeleting] = useState(false)
+    const [deleteFailed, setDeleteFailed] = useState(false)
+
     useEffect(() => {
         axios.get(`/api/plants/${plantId}`)
             .then(response => setPlant(response.data))
@@ -22,6 +29,27 @@ export default function PlantDetailsPage() {
                 console.log("Loading plant failed:", error)
             })
     }, [plantId]);
+
+    function deletePlant() {
+        setDeleting(true)
+        setDeleteFailed(false)
+        axios.delete(`/api/plants/${plantId}`)
+            .then(() => {
+                void navigate(`/plants`)
+            })
+            .catch((error: AxiosError<ProblemDetailResponse>) => {
+                if (error.response?.status === 404) {
+                    setPlant(undefined)
+                    setConfirmOpen(false)
+                    setError("notFound");
+
+                } else {
+                    setDeleteFailed(true);
+                }
+                console.log("Deleting the plant failed:", error.response?.status)
+            })
+            .finally(() => setDeleting(false))
+    }
 
     return (
         <main className="flex min-h-screen flex-col gap-4 bg-page px-5 pt-5 pb-8 text-ink">
@@ -87,10 +115,19 @@ export default function PlantDetailsPage() {
                     <p className="text-sm text-ink-soft">No waterings yet.</p>
                 </Card>
 
-                <button type="button"
+                <button type="button" onClick={() => setConfirmOpen(true)}
                         className="min-h-12 rounded-xl border border-danger-border bg-white font-semibold text-danger">
                     Delete plant
                 </button>
+
+                <ConfirmModal open={confirmOpen}
+                              title={`Delete ${plant.name}?`}
+                              message="The plant and its watering history will be deleted. This can't be undone."
+                              confirmLabel="Delete"
+                              busy={deleting}
+                              error={deleteFailed ? "Could not delete the plant. Please try again." : undefined}
+                              onConfirm={deletePlant}
+                              onCancel={() => setConfirmOpen(false)}/>
             </>}
         </main>
     )
